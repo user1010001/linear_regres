@@ -13,31 +13,31 @@ b=torch.tensor(0.0, requires_grad=True)
 
 
 
-def los():
-    MSE=0
+def los(X,y, w,b):
     S = X * w + b
-    for i in range(len(S)):
-        MSE= MSE+ ((y[i]-S[i])**2)/len(S)
+    MSE=torch.mean((y-S)**2)
     return MSE
 
 
 
 
 
-def grad(w,b):
+def grad(w,b, lr=0.0001):
     k=0
-    while los()>0.05:
+    loss=los(X,y, w,b)
+    while loss>0.05:
         k+=1
-        los().backward()
+        loss.backward()
         with torch.no_grad():
-            w-= 0.0001* w.grad
-            b-= 0.0001* b.grad
-        w.grad.zero_()
+            w-= lr* w.grad
+            b-= lr* b.grad
         b.grad.zero_()
+        w.grad.zero_()
+        loss = los(X, y, w, b)
     return w,b,k
 
 k=grad(w,b)[2]
-print(los(), k)
+print(los(X,y, w,b), k)
 
 S = X * w + b
 plt.scatter(X, y, label="Реальные данные")
